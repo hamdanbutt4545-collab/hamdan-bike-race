@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hamdan Butt Bike Race</title>
+    <style>
+        body { margin: 0; background: #222; color: white; text-align: center; font-family: Arial; overflow: hidden; }
+        canvas { background: #444; display: block; margin: 20px auto; border: 5px solid #fff; }
+        h1 { color: #f39c12; }
+    </style>
+</head>
+<body>
+    <h1>HAMDAN BUTT BIKE RACE</h1>
+    <p>اسکرین پر کلک کریں یا Space دبائیں بائیک اچھالنے کے لیے</p>
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let bikeY = 500;
+        let score = 0;
+        let obstacles = [];
+        let gameActive = true;
+
+        function drawBike() {
+            ctx.fillStyle = "lime";
+            ctx.fillRect(180, bikeY, 40, 60); // بائیک کی جگہ ایک باکس
+            ctx.fillStyle = "white";
+            ctx.fillText("HAMDAN", 175, bikeY - 5);
+        }
+
+        function createObstacle() {
+            let x = Math.random() * (canvas.width - 50);
+            obstacles.push({ x: x, y: -50 });
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawBike();
+
+            if (Math.random() < 0.02) createObstacle();
+
+            for (let i = 0; i < obstacles.length; i++) {
+                obstacles[i].y += 5;
+                ctx.fillStyle = "red";
+                ctx.fillRect(obstacles[i].x, obstacles[i].y, 50, 50);
+
+                // Collision (ٹکرانا)
+                if (obstacles[i].y > bikeY && obstacles[i].y < bikeY + 60 &&
+                    obstacles[i].x > 180 - 50 && obstacles[i].x < 180 + 40) {
+                    gameActive = false;
+                    alert("Game Over! Score: " + score);
+                    location.reload();
+                }
+            }
+            score++;
+            ctx.fillStyle = "white";
+            ctx.fillText("Score: " + score, 10, 20);
+            requestAnimationFrame(update);
+        }
+
+        window.addEventListener('keydown', () => { bikeY -= 20; if(bikeY < 0) bikeY = 0; });
+        canvas.addEventListener('touchstart', () => { bikeY -= 40; if(bikeY < 0) bikeY = 0; });
+
+        update();
+    </script>
+</body>
+</html>
